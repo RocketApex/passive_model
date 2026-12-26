@@ -22,8 +22,14 @@ GEM
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
       uri (>= 0.13.1)
+    ansi (1.6.1)
+      logger
     base64 (0.3.0)
     bigdecimal (4.1.2)
+    builder (3.3.0)
+    bundler-audit (0.9.3)
+      bundler (>= 1.2.0)
+      thor (~> 1.0)
     concurrent-ruby (1.3.8)
     connection_pool (3.0.2)
     drb (2.2.3)
@@ -32,8 +38,15 @@ GEM
     json (3.1.0)
     logger (1.7.0)
     minitest (5.27.0)
+    minitest-reporters (1.8.0)
+      ansi
+      builder
+      minitest (>= 5.0, < 7)
+      ruby-progressbar
     rake (13.4.2)
+    ruby-progressbar (1.13.0)
     securerandom (0.4.1)
+    thor (1.5.0)
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
     uri (1.1.2)
@@ -42,7 +55,9 @@ PLATFORMS
   ruby
 
 DEPENDENCIES
+  bundler-audit (= 0.9.3)
   minitest (~> 5.0)
+  minitest-reporters (~> 1.8)
   passive_model!
   rake (~> 13.4)
 
