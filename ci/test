@@ -1,0 +1,28 @@
+#!/bin/sh
+# Run from the committed source archive inside the offline test container.
+set -eu
+mkdir /tmp/source
+cd /tmp/source
+tar -xf -
+cmp Gemfile.lock /deps/Gemfile.lock
+cmp Gemfile /deps/Gemfile
+export CI_JUNIT_DIR=/tmp/junit
+mkdir "$CI_JUNIT_DIR"
+# Reserve stdout for the reports, including reports from a failed test run.
+trap 'tar -C "$CI_JUNIT_DIR" -cf - .' EXIT
+{
+  bundle check
+  bundle exec rake test
+  bundle exec ruby -Ilib -e 'require "passive_model"; puts PassiveModel::VERSION'
+  gem build passive_model.gemspec --output /tmp/package.gem
+  gem unpack /tmp/package.gem --target /tmp/unpacked
+  bundle exec ruby -I/tmp/unpacked/package/lib -e '
+    require "passive_model"
+    abort "loaded the checkout instead of the gem" unless
+      $LOADED_FEATURES.include?("/tmp/unpacked/package/lib/passive_model.rb")
+    abort "unexpected Active Record dependency" if defined?(ActiveRecord)
+    model = Class.new(PassiveModel::Base)
+    abort "model did not load" unless model.new.is_a?(PassiveModel::Base)
+    puts "Packaged gem loaded successfully"
+  '
+} >&2
