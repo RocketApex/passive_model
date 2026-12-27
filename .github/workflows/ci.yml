@@ -31,5 +31,15 @@ jobs:
       - name: Run tests
         run: bundle exec rake test
 
-      - name: Build gem
-        run: gem build passive_model.gemspec
+      - name: Build and verify the packaged gem
+        run: |
+          gem build passive_model.gemspec --output "$RUNNER_TEMP/package.gem"
+          gem unpack "$RUNNER_TEMP/package.gem" --target "$RUNNER_TEMP/unpacked"
+          bundle exec ruby -I"$RUNNER_TEMP/unpacked/package/lib" -e '
+            require "passive_model"
+            expected = File.join(ENV.fetch("RUNNER_TEMP"), "unpacked/package/lib/passive_model.rb")
+            abort "loaded the checkout instead of the gem" unless $LOADED_FEATURES.include?(expected)
+            abort "unexpected Active Record dependency" if defined?(ActiveRecord)
+            model = Class.new(PassiveModel::Base)
+            abort "model did not load" unless model.new.is_a?(PassiveModel::Base)
+          '
